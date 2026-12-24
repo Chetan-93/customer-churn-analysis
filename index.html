@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Customer Churn Analysis | Chetan Kumar</title><meta name="description" content="Interactive customer churn analysis: segments, survival curves, a logistic-regression model, at-risk customers and a retention ROI simulator.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css"></head><body>
+<div id="bar"></div>
+<nav><div class="w"><b>Churn Analysis</b><div id="links"><a href="#overview">Overview</a><a href="#segments">Segments</a><a href="#survival">Retention</a><a href="#model">Model</a><a href="#risk">At-risk</a><a href="#simulator">Simulator</a><a href="#predict">Predict</a><a href="#method">Method</a></div></div></nav>
+<header class="w hero"><p class="tag">Sample dataset (synthetic) &middot; 3,000 customers</p><h1>Why do customers leave,<br>and what is it costing?</h1>
+<p class="lead">An interactive churn analysis: find the segments that leave, see how long customers stay, score every customer with a model, and test a retention plan before spending money.</p>
+<div class="fb" id="filters"><label>Contract<select id="f1"></select></label><label>Internet<select id="f2"></select></label><label>Tenure<select id="f3"></select></label><button id="reset" type="button">Reset</button></div></header>
+<main class="w">
+<section id="overview"><h2>Overview</h2><div class="kp" id="kpis"></div><div class="two"><div class="card"><h3>Churn vs retained</h3><div class="dn" id="donut"></div></div><div class="card"><h3>What the data says</h3><ul id="insights" class="ins"></ul></div></div></section>
+<section id="segments"><h2>Who leaves? Churn rate by segment</h2><p class="sub">The dashed line is the overall churn rate. Bars longer than the line are problem groups.</p><div class="grid" id="segGrid"></div></section>
+<section id="survival"><h2>How long do customers stay?</h2><p class="sub">Retention curve (Kaplan-Meier): the share of customers still active after each month.</p><div class="card"><div id="km"></div><div class="legend" id="kmLegend"></div></div></section>
+<section id="model"><h2>Churn prediction model</h2><p class="sub">Logistic regression trained in your browser on 75% of customers and tested on the other 25%.</p><div class="kp" id="mkpis"></div><div class="two"><div class="card"><h3>What pushes churn up or down</h3><p class="note">Standardised coefficients. Right = more churn, left = less churn.</p><div id="coef"></div></div><div class="card"><h3>ROC curve and confusion matrix</h3><div id="roc"></div><div id="cm"></div></div></div></section>
+<section id="risk"><h2>Customers most at risk</h2><p class="sub">Active customers with the highest churn probability, with a suggested action.</p><input id="search" type="search" placeholder="Search customer ID or contract..." aria-label="Search customers"><div class="tw"><table id="tbl"></table></div></section>
+<section id="simulator"><h2>Retention ROI simulator</h2><p class="sub">Pick a group, say how much churn you can cut, and see whether the offer pays for itself.</p><div class="two"><div class="card"><div class="ctl"><label>Target group<select id="sg"></select></label><label>Churn reduction <b id="v1"></b><input id="s1" type="range" min="5" max="60" value="25"></label><label>Discount offered <b id="v2"></b><input id="s2" type="range" min="0" max="30" value="10"></label><label>Campaign cost per customer <b id="v3"></b><input id="s3" type="range" min="0" max="20" value="4"></label></div></div><div class="card" id="simOut"></div></div></section>
+<section id="predict"><h2>Predict a customer</h2><p class="sub">Change the profile and watch the churn probability move.</p><div class="two"><div class="card"><div class="ctl" id="pf"></div></div><div class="card" id="pOut"></div></div></section>
+<section id="method"><h2>Method, data and code</h2><div class="grid"><div class="card"><h3>Data dictionary</h3><table class="dd"><tr><td>tenure_months</td><td>Months as a customer</td></tr><tr><td>contract</td><td>Month-to-month, One year, Two year</td></tr><tr><td>internet_service</td><td>Fiber optic, DSL, No internet</td></tr><tr><td>payment_method</td><td>Electronic check, Credit card, Bank transfer, Mailed check</td></tr><tr><td>tech_support</td><td>Yes / No</td></tr><tr><td>monthly_charges</td><td>Monthly bill in $</td></tr><tr><td>support_tickets_6m</td><td>Tickets raised in 6 months</td></tr><tr><td>late_payments_12m</td><td>Late payments in 12 months</td></tr><tr><td>app_logins_30d</td><td>App logins in last 30 days</td></tr><tr><td>churned</td><td>1 = left, 0 = stayed</td></tr></table><p><a class="btn" href="data/customers.csv" download>Download CSV</a></p></div>
+<div class="card"><h3>SQL used</h3><pre>SELECT contract,
+       COUNT(*) AS customers,
+       ROUND(100.0*AVG(churned),1) AS churn_pct,
+       SUM(CASE WHEN churned=1 THEN monthly_charges END) AS revenue_lost
+FROM customers
+GROUP BY contract
+ORDER BY churn_pct DESC;</pre><h3>Python (pandas)</h3><pre>df.groupby('contract').churned.mean().sort_values()
+pd.cut(df.tenure_months,[0,6,12,24,48,72])
+LogisticRegression().fit(X_train, y_train)</pre></div>
+<div class="card"><h3>Steps and limits</h3><ol><li>Clean and check the data (no blanks, valid ranges).</li><li>Compare churn rate by segment.</li><li>Build retention curves.</li><li>Train and test a logistic regression.</li><li>Turn scores into actions and an ROI estimate.</li></ol><p class="note"><b>Limits:</b> this is a synthetic sample, so the numbers show the method, not a real company. The model finds patterns, not proof of cause. Always test a retention offer on a small group first.</p></div></div></section>
+</main><footer><div class="w">Built by Chetan Kumar &middot; <a href="https://chetan-93.github.io/">Back to portfolio</a> &middot; Python scripts are in the <code>python/</code> folder</div></footer>
+<script src="data/customers.js"></script><script src="js/app.js"></script></body></html>
